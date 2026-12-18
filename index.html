@@ -1,1 +1,459 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل و ساب وایرگارد | WireGuard4582</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #0f172a;
+    --accent: #38bdf8;
+    --accent2: #2563eb;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #1e293b;
+  }
+  * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+  body {
+    margin: 0; padding: 14px;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+  }
+  .container { max-width: 740px; margin: 0 auto; }
+  .theme-bar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .theme-bar span { font-size: 12px; font-weight: bold; color: var(--accent); }
+  .swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .swatch {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.35); cursor: pointer;
+  }
+  .color-picker-wrap input[type="color"] {
+    width: 28px; height: 24px; padding: 0; border: none; background: none; cursor: pointer;
+  }
+  .header {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; text-align: center; margin-bottom: 14px;
+  }
+  .header h1 { margin: 0; font-size: 19px; color: var(--accent); }
+  .header p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 500px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%; padding: 10px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); font-size: 13px; outline: none;
+  }
+  .num-row { display: flex; align-items: center; gap: 8px; }
+  .num-row input[type="number"] { flex: 1; }
+  .unlim-check {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--muted); white-space: nowrap;
+    background: var(--bg); border: 1px solid var(--border);
+    padding: 9px 10px; border-radius: 9px; cursor: pointer; margin: 0;
+  }
+  .unlim-check input[type="checkbox"] {
+    width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer;
+  }
+  .btn {
+    border: none; border-radius: 10px; padding: 11px 12px;
+    font-weight: bold; font-size: 13px; cursor: pointer; color: #fff; width: 100%;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .btn-green { background: var(--green); }
+  .btn-amber { background: #d97706; }
+  .btn-red { background: var(--red); }
+  .item {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-top: 10px;
+  }
+  .item-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-size: 14px; font-weight: bold;
+  }
+  .badge {
+    font-size: 11px; padding: 3px 8px; border-radius: 6px;
+    background: rgba(56, 189, 248, 0.15); color: var(--accent);
+  }
+  .meta { font-size: 12px; color: var(--muted); line-height: 1.8; margin-bottom: 10px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .actions .btn { padding: 8px 4px; font-size: 11px; }
+  .sub-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .info-box {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; text-align: center;
+  }
+  .info-label { font-size: 11px; color: var(--muted); }
+  .info-val { font-size: 15px; font-weight: bold; color: var(--accent); margin-top: 4px; }
+  textarea.conf-box {
+    height: 230px; background: #020617; color: var(--accent);
+    font-family: monospace; font-size: 11px; direction: ltr; margin-bottom: 12px;
+  }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: #022c22; font-weight: bold;
+    padding: 9px 18px; border-radius: 22px; font-size: 12px; display: none; z-index: 1000;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="theme-bar">
+    <span>تغییر تم پنل</span>
+    <div class="swatches">
+      <button class="swatch" style="background:#38bdf8" onclick="setTheme('dark-blue')"></button>
+      <button class="swatch" style="background:#10b981" onclick="setTheme('emerald')"></button>
+      <button class="swatch" style="background:#a855f7" onclick="setTheme('purple')"></button>
+      <button class="swatch" style="background:#ef4444" onclick="setTheme('crimson')"></button>
+      <button class="swatch" style="background:#f59e0b" onclick="setTheme('amber')"></button>
+      <button class="swatch" style="background:#ec4899" onclick="setTheme('pink')"></button>
+      <button class="swatch" style="background:#000000" onclick="setTheme('amoled')"></button>
+      <button class="swatch" style="background:#f1f5f9" onclick="setTheme('light')"></button>
+      <div class="color-picker-wrap">
+        <input type="color" id="customAccent" value="#38bdf8" oninput="setCustomAccent(this.value)">
+      </div>
+    </div>
+  </div>
+  <div id="app"></div>
+</div>
+<div class="toast" id="toast">انجام شد</div>
+
+<script>
+const STORAGE_KEY = 'wg4582_123456_v1';
+const THEME_KEY = 'wg4582_theme_v1';
+
+// کانفیگ‌های استخراج‌شده از 123456.zip به ترتیب سرورها
+const SERVERS = [
+  {
+    id: 'srv1',
+    label: 'سرور جدید',
+    file: '123456-1.conf',
+    conf: `[Interface]
+PrivateKey = uCJj3L0CPkxSpwvxTneKtQP+8PKQKDjB1h+YIXrGhlI=
+Address = 10.66.229.192/32
+DNS = 212.156.0.154, 81.12.80.6
+MTU = 1400
+
+[Peer]
+PublicKey = g9JL4kGxB3irIrjTBmOeTzX9t4qYTPWwusMyToMvKmI=
+Endpoint = 162.159.82.151:51820
+AllowedIPs = 35.12.137.187/32, 102.241.131.250/32, 41.134.80.38/32, 64.175.124.7/32, 159.150.56.23/32, 2f33:6fbf:8c74:87d4:78cf:e3b6:e496:eaa0/128, 3a77:8084:9ece:97eb:4c21:9c46:29ea:b6ee/128, 30ea:89fd:e3cc:240a:7e03:a825:bc4b:d71b/128`
+  },
+  {
+    id: 'srv2',
+    label: 'سرور جدید1',
+    file: '123456-2.conf',
+    conf: `[Interface]
+PrivateKey = aNEQATF07nYPSeFhVejD1u/s85ZIf4k5VSk0dVvDn2U=
+Address = 10.66.236.146/32
+DNS = 79.59.88.13, 87.107.206.16
+MTU = 1400
+
+[Peer]
+PublicKey = OOUAybmXBBlw+jz7QmVZxW+4CkJO9DdMlma7x1fke2E=
+Endpoint = 162.159.82.151:51820
+AllowedIPs = 160.229.26.212/32, 84.172.106.14/32, 98.209.67.12/32, 218.159.6.51/32, 181.185.160.5/32, 3a02:9303:ab62:d207:6b85:af6f:86d7:e8df/128, 24bc:96a:d09b:1a81:9b51:ff29:2e18:f043/128, 2a04:7c67:5552:846e:1f18:dab3:1d08:8bd7/128`
+  },
+  {
+    id: 'srv3',
+    label: 'فیلتری۲',
+    file: '123456-3.conf',
+    conf: `[Interface]
+PrivateKey = QGTdag7DkftgRL3WK3w6Xp3ETB2VZypzqaxxm5QlR14=
+Address = 10.66.217.118/32
+DNS = 212.156.0.154, 81.12.80.6
+MTU = 1420
+
+[Peer]
+PublicKey = fWgDhIfHGQta/kvNbZ4STpEcRohTOtX3ldibYPJjY1o=
+Endpoint = 162.159.82.151:51820
+AllowedIPs = 166.37.32.125/32, 145.195.226.35/32, 132.182.183.218/32, 29.105.166.34/32, 159.94.101.221/32, 34d7:6557:a8c6:5494:dcf7:8370:54a9:563f/128, 3f77:f5ce:a8fd:8b47:1f27:6b19:a1c5:b739/128, 267d:c772:834d:bf6d:f190:f255:f773:5f2c/128`
+  },
+  {
+    id: 'srv4',
+    label: 'آمریکا تانل',
+    file: '123456-4.conf',
+    conf: `[Interface]
+PrivateKey = mCsxIDMSGekOdQcUlKZYTHSTwT97mgj6Cqi6iwrU62w=
+Address = 10.66.234.25/32
+DNS = 162.159.82.244, 1.1.1.1
+MTU = 1400
+
+[Peer]
+PublicKey = IMy3L45wTWaEgEk2TZfbXlcsWCn0L5Tvl9vxfWJ8g3s=
+Endpoint = 162.159.82.151:51820
+AllowedIPs = 107.216.109.125/32, 129.5.227.180/32, 14.36.34.244/32, 40.250.81.167/32, 168.177.40.216/32, 3540:d316:5d27:3253:93d6:2cde:43a:98c2/128, 2258:6f16:8de1:3079:e3bf:2761:393e:46af/128, 233c:9f35:46cd:d46d:aca6:36aa:42b2:a827/128`
+  },
+  {
+    id: 'srv5',
+    label: 'جدید',
+    file: '123456-5.conf',
+    conf: `[Interface]
+PrivateKey = gJpE4Ph8wWAULGu/OAYv7zucB1hO2d9piKQtcNcUM1M=
+Address = 10.66.119.40/32
+DNS = 79.175.128.1, 1.1.1.1
+MTU = 1420
+
+[Peer]
+PublicKey = RjiabVq1sQui4oTA7HHoO8k3nHGOnW1Q3DQmqG9rrr4=
+Endpoint = 162.159.82.151:51820
+AllowedIPs = 81.254.188.65/32, 218.113.118.62/32, 196.241.131.30/32, 75.252.122.217/32, 30.86.179.32/32, 3669:6bb9:c801:6506:d051:717a:6e39:5a53/128, 3129:fe06:d1ab:4aff:4a7e:e5d9:e0bb:8337/128, 3b1a:ab6d:c298:31d1:e9c1:a092:5929:551b/128`
+  },
+  {
+    id: 'srv6',
+    label: 'سرور جدیدد',
+    file: '123456-6.conf',
+    conf: `[Interface]
+PrivateKey = oGvPyFM1hZtoPAYu0SEl/lLYZbQrAlmEAnaD69glk0o=
+Address = 10.66.146.190/32
+DNS = 87.107.206.15, 87.107.206.16
+MTU = 1400
+
+[Peer]
+PublicKey = WmI6KJk2ExZAPy4O9b9OxyB0tcboJcwciQYNWqexpXg=
+Endpoint = 162.159.82.151:51820
+AllowedIPs = 63.228.218.169/32, 192.90.85.74/32, 165.17.70.79/32, 151.153.239.229/32, 140.125.181.132/32, 2a44:9347:2aba:231b:2153:5ea3:80fd:c12/128, 243a:3a2b:6b95:4368:846b:28be:9a14:2204/128, 2bf3:d88c:a022:a425:ff19:6a2c:dd09:759b/128`
+  }
+];
+
+const THEMES = {
+  'dark-blue': { bg:'#070b14', card:'#0f172a', accent:'#38bdf8', accent2:'#2563eb', text:'#f8fafc', muted:'#94a3b8', border:'#1e293b' },
+  'emerald':   { bg:'#04110c', card:'#092018', accent:'#10b981', accent2:'#059669', text:'#ecfdf5', muted:'#6ee7b7', border:'#144434' },
+  'purple':    { bg:'#0b0714', card:'#160e29', accent:'#a855f7', accent2:'#7c3aed', text:'#faf5ff', muted:'#c4b5fd', border:'#2e1c52' },
+  'crimson':   { bg:'#140709', card:'#240c10', accent:'#ef4444', accent2:'#b91c1c', text:'#fef2f2', muted:'#fca5a5', border:'#4a1820' },
+  'amber':     { bg:'#140f04', card:'#241a08', accent:'#f59e0b', accent2:'#d97706', text:'#fffbeb', muted:'#fcd34d', border:'#4a3510' },
+  'pink':      { bg:'#14060f', card:'#260c1d', accent:'#ec4899', accent2:'#be185d', text:'#fdf2f8', muted:'#f9a8d4', border:'#4d183b' },
+  'amoled':    { bg:'#000000', card:'#0a0a0a', accent:'#38bdf8', accent2:'#0284c7', text:'#ffffff', muted:'#9ca3af', border:'#222222' },
+  'light':     { bg:'#f1f5f9', card:'#ffffff', accent:'#0284c7', accent2:'#2563eb', text:'#0f172a', muted:'#475569', border:'#cbd5e1' }
+};
+
+function applyThemeVars(t) {
+  const r = document.documentElement.style;
+  r.setProperty('--bg', t.bg); r.setProperty('--card', t.card);
+  r.setProperty('--accent', t.accent); r.setProperty('--accent2', t.accent2);
+  r.setProperty('--text', t.text); r.setProperty('--muted', t.muted); r.setProperty('--border', t.border);
+  const picker = document.getElementById('customAccent');
+  if (picker) picker.value = t.accent;
+}
+function setTheme(name) {
+  if (!THEMES[name]) return;
+  applyThemeVars(THEMES[name]);
+  localStorage.setItem(THEME_KEY, JSON.stringify({ type:'preset', name }));
+}
+function setCustomAccent(hex) {
+  const r = document.documentElement.style;
+  r.setProperty('--accent', hex); r.setProperty('--accent2', hex);
+  localStorage.setItem(THEME_KEY, JSON.stringify({ type:'custom', accent: hex }));
+}
+(function loadTheme() {
+  try {
+    const s = JSON.parse(localStorage.getItem(THEME_KEY));
+    if (s && s.type === 'preset' && THEMES[s.name]) applyThemeVars(THEMES[s.name]);
+    else if (s && s.type === 'custom' && s.accent) setCustomAccent(s.accent);
+  } catch {}
+})();
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 2200);
+}
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+function encodeData(obj) {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decodeData(str) {
+  try {
+    let b64 = str.replace(/-/g,'+').replace(/_/g,'/');
+    while (b64.length % 4) b64 += '=';
+    return JSON.parse(decodeURIComponent(escape(atob(b64))));
+  } catch { return null; }
+}
+function copyText(text, msg) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => fallbackCopy(text, msg));
+  } else fallbackCopy(text, msg);
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); toast(msg); } catch { toast('دستی کپی کنید'); }
+  document.body.removeChild(ta);
+}
+function downloadConf(filename, content) {
+  const clean = filename.replace(/\.txt$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_') + '.conf';
+  const blob = new Blob([content], { type: 'application/x-wireguard-profile;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = clean;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
+  toast('فایل .conf دانلود شد');
+}
+
+function toggleUnlimited(inputId, checkId) {
+  const inp = document.getElementById(inputId);
+  const chk = document.getElementById(checkId);
+  inp.disabled = chk.checked;
+  inp.style.opacity = chk.checked ? '0.45' : '1';
+}
+
+let configs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(configs)); }
+
+function createConfig() {
+  const serverId = document.getElementById('cfgServer').value;
+  const srv = SERVERS.find(s => s.id === serverId) || SERVERS[0];
+  const name = document.getElementById('cfgName').value.trim() || `${srv.label}-${configs.length+1}`;
+
+  const trafficUnlim = document.getElementById('cfgTrafficUnlim').checked;
+  const trafficNum = Math.max(1, parseInt(document.getElementById('cfgTraffic').value, 10) || 1);
+  const traffic = trafficUnlim ? 'نامحدود' : `${trafficNum} گیگابایت`;
+
+  const timeUnlim = document.getElementById('cfgTimeUnlim').checked;
+  const timeNum = Math.max(1, parseInt(document.getElementById('cfgTime').value, 10) || 1);
+  const time = timeUnlim ? 'نامحدود' : `${timeNum} ماه`;
+
+  const users = Math.max(1, Math.min(1000, parseInt(document.getElementById('cfgUsers').value, 10) || 1));
+
+  configs.unshift({
+    id: Date.now().toString(36),
+    name,
+    serverLabel: srv.label,
+    conf: srv.conf,
+    traffic,
+    time,
+    users
+  });
+  save(); renderAdmin(); toast('کانفیگ ساخته شد');
+}
+
+function copySubLink(id) {
+  const c = configs.find(x => x.id === id);
+  if (!c) return;
+  const baseUrl = window.location.href.split('?')[0].split('#')[0];
+  copyText(`${baseUrl}?sub=${encodeData(c)}`, 'لینک ساب کپی شد');
+}
+function downloadById(id) {
+  const c = configs.find(x => x.id === id);
+  if (!c) return;
+  downloadConf(c.name, c.conf);
+}
+function deleteById(id) {
+  configs = configs.filter(x => x.id !== id);
+  save(); renderAdmin(); toast('حذف شد');
+}
+
+function renderSubPage(data) {
+  document.getElementById('app').innerHTML = `
+    <div class="header">
+      <h1>اشتراک اختصاصی | WireGuard4582</h1>
+      <p>${escapeHtml(data.serverLabel || 'سرور وایرگارد')}</p>
+    </div>
+    <div class="card">
+      <div class="sub-info-grid">
+        <div class="info-box"><div class="info-label">نام کانفیگ</div><div class="info-val">${escapeHtml(data.name)}</div></div>
+        <div class="info-box"><div class="info-label">حجم</div><div class="info-val" style="color:var(--green);">${escapeHtml(data.traffic)}</div></div>
+        <div class="info-box"><div class="info-label">مدت زمان</div><div class="info-val" style="color:var(--gold);">${escapeHtml(data.time)}</div></div>
+        <div class="info-box"><div class="info-label">تعداد کاربر</div><div class="info-val">${escapeHtml(data.users)}</div></div>
+      </div>
+      <label>متن کانفیگ وایرگارد</label>
+      <textarea class="conf-box" readonly id="subConfText">${escapeHtml(data.conf)}</textarea>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-green" onclick="downloadConf('${escapeHtml(data.name)}', document.getElementById('subConfText').value)">دانلود .conf</button>
+        <button class="btn btn-primary" onclick="copyText(document.getElementById('subConfText').value, 'کانفیگ کپی شد')">کپی کانفیگ</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderAdmin() {
+  document.getElementById('app').innerHTML = `
+    <div class="header">
+      <h1>پنل مدیریت وایرگارد | WireGuard4582</h1>
+      <p>ساخت کانفیگ با سرورهای 123456 و لینک ساب مستقیم</p>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div><label>نام کانفیگ</label><input id="cfgName" type="text" placeholder="مثلاً: WG-Game-1"></div>
+        <div>
+          <label>انتخاب سرور</label>
+          <select id="cfgServer">
+            ${SERVERS.map(s => `<option value="${s.id}">${escapeHtml(s.label)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label>حجم (گیگابایت)</label>
+          <div class="num-row">
+            <input id="cfgTraffic" type="number" min="1" value="1">
+            <label class="unlim-check">
+              <input id="cfgTrafficUnlim" type="checkbox" onchange="toggleUnlimited('cfgTraffic','cfgTrafficUnlim')"> نامحدود
+            </label>
+          </div>
+        </div>
+        <div>
+          <label>مدت زمان (ماه)</label>
+          <div class="num-row">
+            <input id="cfgTime" type="number" min="1" value="1">
+            <label class="unlim-check">
+              <input id="cfgTimeUnlim" type="checkbox" onchange="toggleUnlimited('cfgTime','cfgTimeUnlim')"> نامحدود
+            </label>
+          </div>
+        </div>
+        <div><label>تعداد کاربر</label><input id="cfgUsers" type="number" min="1" max="1000" value="1"></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="createConfig()">ساخت کانفیگ</button>
+    </div>
+
+    <div class="card">
+      <strong style="font-size:14px;">لیست کانفیگ‌ها (${configs.length})</strong>
+      <div id="list">
+        ${configs.length ? configs.map(c => `
+          <div class="item">
+            <div class="item-head">
+              <span>${escapeHtml(c.name)}</span>
+              <span class="badge">${escapeHtml(c.serverLabel)}</span>
+            </div>
+            <div class="meta">
+              حجم: <b>${escapeHtml(c.traffic)}</b> | زمان: <b>${escapeHtml(c.time)}</b> | کاربر: <b>${c.users}</b>
+            </div>
+            <div class="actions">
+              <button class="btn btn-amber" onclick="copySubLink('${c.id}')">کپی لینک ساب</button>
+              <button class="btn btn-green" onclick="downloadById('${c.id}')">دانلود .conf</button>
+              <button class="btn btn-red" onclick="deleteById('${c.id}')">حذف</button>
+            </div>
+          </div>
+        `).join('') : '<p style="font-size:12px;color:var(--muted);text-align:center;">کانفیگی ساخته نشده است.</p>'}
+      </div>
+    </div>
+  `;
+}
+
+const subToken = new URLSearchParams(window.location.search).get('sub');
+if (subToken) {
+  const decoded = decodeData(subToken);
+  if (decoded) renderSubPage(decoded);
+  else { renderAdmin(); toast('لینک ساب نامعتبر است'); }
+} else {
+  renderAdmin();
+}
+</script>
+</body>
+</html>
 
